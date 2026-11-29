@@ -1,0 +1,3 @@
+Portrait of Johann Sebastian Bach, Elias Gottlob Haussmann, 1748 (oil on canvas, Bach-Archiv Leipzig).
+Public domain. Source: Wikimedia Commons, File:Johann_Sebastian_Bach.jpg
+artist.jpg = square crop for the artist chip; portrait.jpg = full portrait for Bach's home tiles and album cover.

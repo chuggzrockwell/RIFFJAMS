@@ -95,7 +95,7 @@
 
   function bands() {
     var B = window.RJ_BANDS || {}, out = [];
-    ["sabbath", "gnr", "zeppelin"].forEach(function (id) {
+    ["sabbath", "gnr", "zeppelin", "bach"].forEach(function (id) {
       var b = B[id]; if (!b) return;
       var albums = b.albums;
       if (id === "sabbath" || !albums) albums = (id === bandId() && window.ALBUMS) ? window.ALBUMS : (id === "sabbath" ? window.ALBUMS_DEFAULT : null);

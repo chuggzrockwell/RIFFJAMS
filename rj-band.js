@@ -1,7 +1,8 @@
 /* RIFFJAMS band switch. Load FIRST on every RIFFJAMS page (before any other script).
 
    ?band=gnr      -> Guns N' Roses.
-   ?band=zeppelin -> Led Zeppelin.   No param -> Black Sabbath (unchanged).
+   ?band=zeppelin -> Led Zeppelin.
+   ?band=bach     -> Bach.           No param -> Black Sabbath (unchanged).
 
    For a non-default band this file:
    - gives the band its own saved data: every localStorage/sessionStorage key is stored as
@@ -439,6 +440,29 @@
     });
   });
 
+  /* ---------- Bach catalogue ----------
+     Song: [name, prefix, tuning?]. No audio files yet: add a local file map (like Led Zeppelin's)
+     once the recordings are on the drive. */
+  var BACH_RAW = [
+    ["Lute Suite No. 1 (BWV 996)", "covers/bach/portrait.jpg?v=1", "font-paranoid", [
+      ["Bourr\u00e9e", "BOU-"]
+    ]]
+  ];
+  var BACH_TABS = {};
+  var BACH = { albums: [], prefixes: {}, audio: {}, songsterr: {} };
+  BACH_RAW.forEach(function (a) {
+    BACH.albums.push({ name: a[0], cover: a[1], font: a[2], songs: a[3].map(function (s) {
+      var o = { song: s[0], sections: [] };
+      if (s[2]) o.tuning = s[2];
+      return o;
+    }) });
+    a[3].forEach(function (s) {
+      BACH.prefixes[s[0]] = s[1];
+      BACH.songsterr[s[0]] = BACH_TABS[s[0]] || "https://www.songsterr.com/?pattern=" +
+        encodeURIComponent("bach " + s[0].normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+    });
+  });
+
   var BANDS = {
     sabbath: { id: "sabbath", name: "Black Sabbath", short: "Sabbath", dataPath: "riffjams-data.json" },
     zeppelin: {
@@ -454,6 +478,13 @@
       localAudio: GNR.local, ytAudio: GNR.yt,   /* files first, official YouTube uploads as fallback */
       llAlbums: GNR.albums.map(function (a) { return a.name; }),
       audioFolderHint: "D:\\RIFFJAMS Audio\\Guns N' Roses"
+    },
+    bach: {
+      id: "bach", name: "Bach", short: "Bach", dataPath: "bach-data.json",
+      tile: "covers/bach/portrait.jpg?v=1",
+      albums: BACH.albums, prefixes: BACH.prefixes, audio: BACH.audio, songsterr: BACH.songsterr,
+      llAlbums: BACH.albums.map(function (a) { return a.name; }),
+      audioFolderHint: "D:\\RIFFJAMS Audio\\Bach"
     }
   };
   var band = BANDS[want] || BANDS.sabbath;

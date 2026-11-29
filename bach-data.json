@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-29T19:20:00.000Z",
+  "assets": {},
+  "minClientVersion": 2,
+  "albums": [
+    {
+      "name": "Lute Suite No. 1 (BWV 996)",
+      "cover": "covers/bach/portrait.jpg?v=1",
+      "font": "font-paranoid",
+      "songs": [
+        {
+          "song": "Bourrée",
+          "sections": []
+        }
+      ]
+    }
+  ],
+  "soloMap": {
+    "albums": []
+  },
+  "arrangementMap": {
+    "albums": [
+      {
+        "name": "Lute Suite No. 1 (BWV 996)",
+        "songs": [
+          {
+            "song": "Bourrée",
+            "chips": []
+          }
+        ],
+        "cover": "covers/bach/portrait.jpg?v=1",
+        "font": "font-paranoid"
+      }
+    ]
+  },
+  "arrangementTimings": []
+}

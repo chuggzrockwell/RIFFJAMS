@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RIFFJAMS</title>
-<script src="rj-band.js?v=9"></script><!-- band switch (?band=gnr, ?band=zeppelin); must load before everything else -->
+<script src="rj-band.js?v=10"></script><!-- band switch (?band=gnr, ?band=zeppelin, ?band=bach); must load before everything else -->
 <script src="rj-stems.js?v=9"></script><!-- Stems in single song mode (your own stem files); before the Song Map player is built -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,6 +196,10 @@
   html[data-band="zeppelin"] .tile.b { background: #000 url("covers/zeppelin/lz4.jpg?v=1") center / cover no-repeat; }
   html[data-band="zeppelin"] .tile.lp { background: #000 url("covers/zeppelin/hoth.jpg?v=1") center / cover no-repeat; }
   html[data-band="zeppelin"] .tile.b2 { display: none; }
+  html[data-band="bach"] .tile.hp,
+  html[data-band="bach"] .tile.b,
+  html[data-band="bach"] .tile.lp { background: #000 url("covers/bach/portrait.jpg?v=1") center 20% / cover no-repeat; }
+  html[data-band="bach"] .tile.b2 { display: none; }
   .hidden { display: none !important; }
   .bar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px 4px; }
   body.sheet-mode #series > .bar {
@@ -5173,6 +5177,10 @@
       <a class="artist-card" id="artistZep" href="./?band=zeppelin" data-band-link>
         <span class="artist-art" style="background-image:url('covers/zeppelin-iv.jpg?v=1')"></span>
         <span class="artist-name">Led Zeppelin</span>
+      </a>
+      <a class="artist-card" id="artistBach" href="./?band=bach" data-band-link>
+        <span class="artist-art" style="background-image:url('covers/bach/artist.jpg?v=1')"></span>
+        <span class="artist-name">Bach</span>
       </a>
       <a class="artist-card trk-card" id="artistTracker" href="./#tracker">
         <span class="artist-art"></span><span class="trk-icon" aria-hidden="true">&#128197;</span>
@@ -18351,7 +18359,7 @@ if (_btnClear) _btnClear.onclick = function(){ clearRevealedLicks(); };
 document.getElementById("backSections").onclick = showHome;
 
 /* Artist picker is the landing page: shown at ./ with no ?band= and no #sabbath.
-   Black Sabbath -> ./#sabbath, Guns N' Roses -> ./?band=gnr, Led Zeppelin -> ./?band=zeppelin. */
+   Black Sabbath -> ./#sabbath, Guns N' Roses -> ./?band=gnr, Led Zeppelin -> ./?band=zeppelin, Bach -> ./?band=bach. */
 function rjOnArtistPicker() {
   var a = document.getElementById("artists");
   return !!a && !a.classList.contains("hidden");
@@ -19996,6 +20004,6 @@ if (isPlayboardPage()) {
 </script>
 <script src="riffjams-admin.js?v=450"></script>
 <script src="rj-timer.js?v=3"></script><!-- practice timer, shared with the Loop Station -->
-<script src="rj-tracker.js?v=2"></script><!-- Tracker: practice time per day + songs played (./#tracker) -->
+<script src="rj-tracker.js?v=3"></script><!-- Tracker: practice time per day + songs played (./#tracker) -->
 </body>
 </html>
