@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T02:28:16.285Z",
+  "updatedAt": "2026-12-09T02:28:19.687Z",
   "assets": {
     "12": "user-tabs/12.png",
     "V1": "user-tabs/V1.png?v=9",
@@ -6770,8 +6770,8 @@
               },
               {
                 "name": "INTRO 2",
-                "start": 10,
-                "end": 12
+                "start": 12,
+                "end": 14
               },
               {
                 "name": "VERSE 3",
