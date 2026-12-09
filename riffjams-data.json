@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-20T01:46:30.730Z",
+  "updatedAt": "2026-12-09T02:27:48.953Z",
   "assets": {
     "12": "user-tabs/12.png",
     "V1": "user-tabs/V1.png?v=9",
@@ -6659,6 +6659,14 @@
                 87.5
               ],
               [
+                "V1",
+                1,
+                "COTG-V1",
+                3,
+                94.3
+              ],
+              null,
+              [
                 "B1",
                 1,
                 "COTG-B1",
@@ -6729,8 +6737,6 @@
                 257.8,
                 267
               ],
-              null,
-              null,
               null,
               null,
               null,
@@ -15431,159 +15437,6 @@
       ]
     },
     {
-      "album": "Master of Reality",
-      "song": "Children of the Grave",
-      "endSec": 267,
-      "complete": true,
-      "riffSaturationIndex": 2.374,
-      "chips": [
-        {
-          "code": "I1",
-          "tier": 1,
-          "start": 13.7,
-          "stop": 20.2,
-          "duration": 6.5,
-          "lick": "COTG-I1"
-        },
-        {
-          "code": "I2",
-          "tier": 3,
-          "start": 20.2,
-          "stop": 29.9,
-          "duration": 9.7,
-          "lick": "COTG-I2"
-        },
-        {
-          "code": "I1",
-          "tier": 1,
-          "start": 29.9,
-          "stop": 36.4,
-          "duration": 6.5,
-          "lick": "COTG-I1"
-        },
-        {
-          "code": "I2",
-          "tier": 3,
-          "start": 36.4,
-          "stop": 46.1,
-          "duration": 9.7,
-          "lick": "COTG-I2"
-        },
-        {
-          "code": "I1",
-          "tier": 1,
-          "start": 46.1,
-          "stop": 52.6,
-          "duration": 6.5,
-          "lick": "COTG-I1"
-        },
-        {
-          "code": "V1",
-          "tier": 1,
-          "start": 52.6,
-          "stop": 78,
-          "duration": 25.4,
-          "lick": "COTG-V1"
-        },
-        {
-          "code": "I2",
-          "tier": 3,
-          "start": 78,
-          "stop": 87.5,
-          "duration": 9.5,
-          "lick": "COTG-I2"
-        },
-        {
-          "code": "I1",
-          "tier": 1,
-          "start": 87.5,
-          "stop": 128.5,
-          "duration": 41,
-          "lick": "COTG-I1"
-        },
-        {
-          "code": "B1",
-          "tier": 1,
-          "start": 128.5,
-          "stop": 140.5,
-          "duration": 12,
-          "lick": "COTG-B1"
-        },
-        {
-          "code": "B2",
-          "tier": 2,
-          "start": 140.5,
-          "stop": 165.5,
-          "duration": 25,
-          "lick": "COTG-B2"
-        },
-        {
-          "code": "I1",
-          "tier": 1,
-          "start": 165.5,
-          "stop": 172.1,
-          "duration": 6.6,
-          "lick": "COTG-I1"
-        },
-        {
-          "code": "I2",
-          "tier": 3,
-          "start": 172.1,
-          "stop": 181.8,
-          "duration": 9.7,
-          "lick": "COTG-I2"
-        },
-        {
-          "code": "I1",
-          "tier": 1,
-          "start": 181.8,
-          "stop": 188.3,
-          "duration": 6.5,
-          "lick": "COTG-I1"
-        },
-        {
-          "code": "V1",
-          "tier": 1,
-          "start": 188.3,
-          "stop": 213.9,
-          "duration": 25.6,
-          "lick": "COTG-V1"
-        },
-        {
-          "code": "I2",
-          "tier": 3,
-          "start": 213.9,
-          "stop": 223.4,
-          "duration": 9.5,
-          "lick": "COTG-I2"
-        },
-        {
-          "code": "S1",
-          "tier": 1,
-          "start": 223.4,
-          "stop": 248.3,
-          "duration": 24.9,
-          "lick": "COTG-S1"
-        },
-        {
-          "code": "I2",
-          "tier": 3,
-          "start": 248.3,
-          "stop": 257.8,
-          "duration": 9.5,
-          "lick": "COTG-I2"
-        },
-        {
-          "code": "O1",
-          "tier": 3,
-          "start": 257.8,
-          "stop": 267,
-          "duration": 9.2,
-          "lick": "COTG-O1"
-        }
-      ]
-    },
-    {
       "album": "Never Say Die!",
       "song": "A Hard Road",
       "endSec": 351.8,
@@ -16671,6 +16524,167 @@
           "stop": 164.2,
           "duration": 22.9,
           "lick": "P-V1"
+        }
+      ]
+    },
+    {
+      "album": "Master of Reality",
+      "song": "Children of the Grave",
+      "endSec": 267,
+      "complete": true,
+      "riffSaturationIndex": 2.374,
+      "chips": [
+        {
+          "code": "I1",
+          "tier": 1,
+          "start": 13.7,
+          "stop": 20.2,
+          "duration": 6.5,
+          "lick": "COTG-I1"
+        },
+        {
+          "code": "I2",
+          "tier": 3,
+          "start": 20.2,
+          "stop": 29.9,
+          "duration": 9.7,
+          "lick": "COTG-I2"
+        },
+        {
+          "code": "I1",
+          "tier": 1,
+          "start": 29.9,
+          "stop": 36.4,
+          "duration": 6.5,
+          "lick": "COTG-I1"
+        },
+        {
+          "code": "I2",
+          "tier": 3,
+          "start": 36.4,
+          "stop": 46.1,
+          "duration": 9.7,
+          "lick": "COTG-I2"
+        },
+        {
+          "code": "I1",
+          "tier": 1,
+          "start": 46.1,
+          "stop": 52.6,
+          "duration": 6.5,
+          "lick": "COTG-I1"
+        },
+        {
+          "code": "V1",
+          "tier": 1,
+          "start": 52.6,
+          "stop": 78,
+          "duration": 25.4,
+          "lick": "COTG-V1"
+        },
+        {
+          "code": "I2",
+          "tier": 3,
+          "start": 78,
+          "stop": 87.5,
+          "duration": 9.5,
+          "lick": "COTG-I2"
+        },
+        {
+          "code": "I1",
+          "tier": 1,
+          "start": 87.5,
+          "stop": 94.3,
+          "duration": 6.8,
+          "lick": "COTG-I1"
+        },
+        {
+          "code": "V1",
+          "tier": 1,
+          "start": 94.3,
+          "stop": 128.5,
+          "duration": 34.2,
+          "lick": "COTG-V1"
+        },
+        {
+          "code": "B1",
+          "tier": 1,
+          "start": 128.5,
+          "stop": 140.5,
+          "duration": 12,
+          "lick": "COTG-B1"
+        },
+        {
+          "code": "B2",
+          "tier": 2,
+          "start": 140.5,
+          "stop": 165.5,
+          "duration": 25,
+          "lick": "COTG-B2"
+        },
+        {
+          "code": "I1",
+          "tier": 1,
+          "start": 165.5,
+          "stop": 172.1,
+          "duration": 6.6,
+          "lick": "COTG-I1"
+        },
+        {
+          "code": "I2",
+          "tier": 3,
+          "start": 172.1,
+          "stop": 181.8,
+          "duration": 9.7,
+          "lick": "COTG-I2"
+        },
+        {
+          "code": "I1",
+          "tier": 1,
+          "start": 181.8,
+          "stop": 188.3,
+          "duration": 6.5,
+          "lick": "COTG-I1"
+        },
+        {
+          "code": "V1",
+          "tier": 1,
+          "start": 188.3,
+          "stop": 213.9,
+          "duration": 25.6,
+          "lick": "COTG-V1"
+        },
+        {
+          "code": "I2",
+          "tier": 3,
+          "start": 213.9,
+          "stop": 223.4,
+          "duration": 9.5,
+          "lick": "COTG-I2"
+        },
+        {
+          "code": "S1",
+          "tier": 1,
+          "start": 223.4,
+          "stop": 248.3,
+          "duration": 24.9,
+          "lick": "COTG-S1"
+        },
+        {
+          "code": "I2",
+          "tier": 3,
+          "start": 248.3,
+          "stop": 257.8,
+          "duration": 9.5,
+          "lick": "COTG-I2"
+        },
+        {
+          "code": "O1",
+          "tier": 3,
+          "start": 257.8,
+          "stop": 267,
+          "duration": 9.2,
+          "lick": "COTG-O1"
         }
       ]
     }
