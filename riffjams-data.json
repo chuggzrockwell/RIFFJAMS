@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T02:27:48.953Z",
+  "updatedAt": "2026-12-09T02:28:03.918Z",
   "assets": {
     "12": "user-tabs/12.png",
     "V1": "user-tabs/V1.png?v=9",
@@ -1102,8 +1102,7 @@
             [
               "I2",
               3,
-              "COTG-I2",
-              []
+              "COTG-I2"
             ],
             [
               "B1",
@@ -6665,7 +6664,13 @@
                 3,
                 94.3
               ],
-              null,
+              [
+                "I2",
+                3,
+                "COTG-I2",
+                [],
+                119.5
+              ],
               [
                 "B1",
                 1,
@@ -16532,7 +16537,7 @@
       "song": "Children of the Grave",
       "endSec": 267,
       "complete": true,
-      "riffSaturationIndex": 2.374,
+      "riffSaturationIndex": 2.303,
       "chips": [
         {
           "code": "I1",
@@ -16602,9 +16607,17 @@
           "code": "V1",
           "tier": 1,
           "start": 94.3,
-          "stop": 128.5,
-          "duration": 34.2,
+          "stop": 119.5,
+          "duration": 25.2,
           "lick": "COTG-V1"
+        },
+        {
+          "code": "I2",
+          "tier": 3,
+          "start": 119.5,
+          "stop": 128.5,
+          "duration": 9,
+          "lick": "COTG-I2"
         },
         {
           "code": "B1",
