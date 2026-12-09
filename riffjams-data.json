@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T02:28:19.687Z",
+  "updatedAt": "2026-12-09T02:28:23.269Z",
   "assets": {
     "12": "user-tabs/12.png",
     "V1": "user-tabs/V1.png?v=9",
@@ -6766,7 +6766,7 @@
               {
                 "name": "BRIDGE",
                 "start": 8,
-                "end": 9
+                "end": 11
               },
               {
                 "name": "INTRO 2",
