@@ -5351,6 +5351,114 @@
       max-height: 48%;
     }
   }
+
+  /* —— Playboard nav: purple Looper pills (same look as the Loop Station) —— */
+  body.playboard-mode .sec-play-clear {
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid #7030a0;
+    background: #7030a0;
+    color: #fff;
+    font-family: "Vol4 Title", Impact, sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: .03em;
+    line-height: 1.2;
+    box-shadow: none;
+  }
+  body.playboard-mode .sec-play-clear:hover {
+    filter: none;
+    background: #8339b8;
+    border-color: #8339b8;
+  }
+  /* Toggles keep the pill; ON lights it up so it still reads as pressed */
+  body.playboard-mode .sec-play-clear.board-rf-toggle.on,
+  body.playboard-mode .sec-play-clear.board-pos-toggle.on {
+    background: #9b45d0;
+    border-color: #e3bdf7;
+    color: #fff;
+    box-shadow: 0 0 10px 1px rgba(163,73,164,.75);
+  }
+  body.playboard-mode .board-mode-dd > select {
+    padding: 7px 30px 7px 16px;
+    border-radius: 999px;
+    border: 1px solid #7030a0;
+    background-color: #7030a0;
+    color: #fff;
+    font-family: "Vol4 Title", Impact, sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: .03em;
+  }
+  body.playboard-mode .board-mode-dd > select:hover {
+    background-color: #8339b8;
+    border-color: #8339b8;
+  }
+  body.playboard-mode .board-mode-dd > select option {
+    background: #1a1d26;
+    color: #e8e6e1;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+
+  /* —— Grid: position columns and song rows click to drop out of the chart —— */
+  .board-pos-tag.muted {
+    border-style: dashed;
+    color: rgba(255,255,255,.5);
+  }
+  .board-pos-table thead th.num[data-hide-pos],
+  .board-pos-table tbody tr[data-hide-song] { cursor: pointer; }
+  .board-pos-table thead th.num[data-hide-pos]:hover {
+    background: #3a2150;
+    color: #fff;
+  }
+  .board-pos-table tbody tr[data-hide-song]:hover td {
+    background: rgba(163,73,164,.22);
+  }
+  .board-pos-table tbody tr[data-hide-song]:hover td.sng { color: #fff; }
+
+  /* —— Side bar: drag the left edge to resize —— */
+  .board-pos-panel {
+    position: relative;
+    flex: 0 0 var(--board-pos-w, clamp(300px, 34vw, 540px));
+    padding-left: 16px;
+  }
+  .board-pos-grip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 3;
+  }
+  .board-pos-grip::before {
+    content: "";
+    width: 3px;
+    height: 42px;
+    border-radius: 999px;
+    background: #3a3f4d;
+    transition: background .12s ease, height .12s ease;
+  }
+  .board-pos-grip:hover::before,
+  body.board-pos-resizing .board-pos-grip::before {
+    background: #a349a4;
+    height: 72px;
+  }
+  body.board-pos-resizing {
+    cursor: col-resize;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  @media (max-width: 860px) {
+    .board-pos-panel { flex: 0 0 auto; padding-left: 10px; }
+    .board-pos-grip { display: none; }
+  }
 </style>
 </head>
 <body class="home-mode">
@@ -11202,7 +11310,7 @@ function pullPlayQueue() {
 }
 function openPlayWindow() {
   var base = location.href.split("?")[0].split("#")[0];
-  var url = base + "?playboard=1&v=297";
+  var url = base + "?playboard=1&v=298";
   /* Centered popup window (not a tab) — no LL resize/move */
   var availL = (window.screen && typeof screen.availLeft === "number") ? screen.availLeft : 0;
   var availT = (window.screen && typeof screen.availTop === "number") ? screen.availTop : 0;
@@ -11231,7 +11339,7 @@ function openPlayWindow() {
     return null;
   }
   try {
-    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=297") < 0) {
+    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=298") < 0) {
       w.location.href = url;
     }
   } catch (e) {}
@@ -11552,7 +11660,7 @@ function initPlayboardPage() {
   window.addEventListener("resize", function(){
     if (trimPlayQueueToFit()) publishPlayQueue();
     renderPlayBoard();
-    boardPosFitCards();
+    boardPosReclampWidth();
   });
   function onPlayboardKey(e){
     var tag = (e.target && e.target.tagName) || "";
@@ -14867,6 +14975,8 @@ function renderPlayBoard() {
   if (boardActiveKey && findPlayIndex(boardActiveKey) < 0) boardActiveKey = null;
   var board = document.getElementById("secPlayBoard");
   var meta = document.getElementById("secPlayMeta");
+  /* The Licks-by-position grid is a spreadsheet of the Board, so it repaints with it. */
+  if (typeof renderBoardPosGrid === "function") renderBoardPosGrid();
   if (!board) return;
   var visible = playQueue.slice();
   if (meta) {
@@ -18097,20 +18207,20 @@ function commitBoardEntry() {
   if (buf === "0") { clearPlayQueue(); updateBoardEntryMeta(); return; }
   var c = boardParseCode(buf);
   if (!c) { updateBoardEntryMeta(); return; }
-  boardPosAddScope(c.album, c.song, c.pos);
+  boardPosNoteEntry(c.pos);
   var n = queueAlbumSongPosForBoard(c.album, c.song, c.pos !== "0" ? c.pos : null);
   if (n !== 0) updateBoardEntryMeta();
   /* n===0: keep the "no matching licks" line from queue */
 }
 /* —— Playboard: Licks by position ——————————————————————————————
-   A right side bar holding a spreadsheet-style grid: one row per song, one
-   column per pentatonic fretting position 1–5, each cell the number of that
-   song's licks sitting in that position. It is fed by the Board's own
-   album·song·position entry, so 101 (Black Sabbath, all songs, position 1) or
-   202 (Paranoid, all songs, position 2) fills the grid at the same time as it
-   fills the Board. Positions resolve exactly the way the Board resolves them
-   (boardEntryPositions: Solo pair[3] → Song Map fretting → Solo code digit). */
-var boardPosState = { scopes: [] };
+   A resizable right side bar holding a spreadsheet of the Board itself: one
+   row per song showing on the Board, one column per pentatonic fretting
+   position 1–5, each cell the number of that song's Board cards sitting in
+   that position. It mirrors the Board, so it repaints whenever the Board
+   does and opens showing whatever is already up there. Clicking a position
+   column or a song row drops it from the chart (Restore puts them back). */
+var boardPosState = { hiddenPos: {}, hiddenSongs: {}, keyPos: {} };
+var BOARD_POS_WIDTH_KEY = "board-pos-width";
 
 function boardPosEsc(str) {
   return String(str == null ? "" : str)
@@ -18119,9 +18229,11 @@ function boardPosEsc(str) {
 }
 function boardPosPanelHtml() {
   return '<aside class="board-pos-panel" id="boardPosPanel" aria-label="Licks by position">'
-    + '<div class="board-pos-head">'
+    + '<div class="board-pos-grip" id="boardPosGrip" role="separator" aria-orientation="vertical" title="Drag to resize \u00b7 double click to reset"></div>'
+    + '<div class="board-pos-head" id="boardPosHead">'
     +   '<span class="board-pos-title">Licks by position</span>'
-    +   '<button type="button" class="board-pos-btn" id="boardPosClearBtn" title="Empty the grid">Clear</button>'
+    +   '<button type="button" class="board-pos-btn" id="boardPosRestoreBtn" title="Put back the removed rows and columns" hidden>Restore</button>'
+    +   '<button type="button" class="board-pos-btn" id="boardPosClearBtn" title="Clear the Board (and this chart with it)">Clear</button>'
     +   '<button type="button" class="board-pos-btn x" id="boardPosCloseBtn" title="Close (Esc)" aria-label="Close">\u00d7</button>'
     + '</div>'
     + '<div class="board-pos-hint" id="boardPosHint"></div>'
@@ -18159,6 +18271,8 @@ function boardPosTogglePanel(open) {
     btn.classList.toggle("on", want);
   }
   boardPosFitCards();
+  boardPosClearTimer();
+  /* Opening shows whatever is already on the Board. */
   if (want) renderBoardPosGrid();
 }
 function initBoardPosPanel() {
@@ -18167,77 +18281,193 @@ function initBoardPosPanel() {
   var close = document.getElementById("boardPosCloseBtn");
   if (close) close.onclick = function(e){ e.preventDefault(); boardPosTogglePanel(false); };
   var clear = document.getElementById("boardPosClearBtn");
-  if (clear) clear.onclick = function(e){ e.preventDefault(); boardPosClearScopes(); };
+  if (clear) clear.onclick = function(e){ e.preventDefault(); clearPlayQueue(); };
+  var restore = document.getElementById("boardPosRestoreBtn");
+  if (restore) restore.onclick = function(e){
+    e.preventDefault();
+    boardPosState.hiddenPos = {};
+    boardPosState.hiddenSongs = {};
+    renderBoardPosGrid();
+  };
+  /* Click a position column or a song row to drop it from the chart. */
+  var grid = document.getElementById("boardPosGrid");
+  if (grid) grid.onclick = function(e){
+    if (!e.target || !e.target.closest) return;
+    var th = e.target.closest("th[data-hide-pos]");
+    if (th) {
+      boardPosState.hiddenPos[th.getAttribute("data-hide-pos")] = true;
+      renderBoardPosGrid();
+      return;
+    }
+    var tr = e.target.closest("tr[data-hide-song]");
+    if (tr) {
+      boardPosState.hiddenSongs[tr.getAttribute("data-hide-song")] = true;
+      renderBoardPosGrid();
+    }
+  };
+  boardPosRestoreWidth();
+  initBoardPosResize();
+  boardPosClearTimer();
   renderBoardPosGrid();
 }
+/** Clearing the Board empties the chart with it, and puts removed rows back. */
 function boardPosClearScopes() {
-  if (!boardPosState.scopes.length) return;
-  boardPosState.scopes = [];
+  boardPosState.hiddenPos = {};
+  boardPosState.hiddenSongs = {};
+  boardPosState.keyPos = {};
+}
+/** An album·song·position entry only decides which column is highlighted. */
+function boardPosNoteEntry(posDigit) {
+  var ps = String(posDigit == null ? "" : posDigit);
+  var next = {};
+  if (/^[1-5]$/.test(ps)) next[ps] = true;
+  boardPosState.keyPos = next;
   renderBoardPosGrid();
 }
-/** Toggle one album·song·position entry in and out of the grid, like the Board does. */
-function boardPosAddScope(albumDigit, songDigit, posDigit) {
-  var a = String(albumDigit == null ? "" : albumDigit);
-  var sg = String(songDigit == null ? "" : songDigit);
-  var ps = String(posDigit == null || posDigit === "" ? "0" : posDigit);
-  if (!/^[0-8]$/.test(a) || !/^(10|[0-9])$/.test(sg) || !/^[0-5]$/.test(ps)) return 0;
-  if (a === "0" && sg !== "0") return 0;
-  var key = a + "|" + sg + "|" + ps;
-  var at = -1;
-  for (var i = 0; i < boardPosState.scopes.length; i++) {
-    if (boardPosState.scopes[i].key === key) { at = i; break; }
+
+/** The site timer is pinned to the top right, so keep the panel head clear of it. */
+function boardPosClearTimer() {
+  var panel = document.getElementById("boardPosPanel");
+  var head = document.getElementById("boardPosHead");
+  if (!panel || !head) return;
+  head.style.paddingTop = "";
+  if (!boardPosPanelOpen()) return;
+  var timer = document.getElementById("rjTimer");
+  if (!timer || (timer.className || "").indexOf("inline") >= 0) return;
+  var tb = timer.getBoundingClientRect();
+  var pb = panel.getBoundingClientRect();
+  if (!tb.width || !tb.height) return;
+  if (tb.right <= pb.left || tb.bottom <= pb.top || tb.top >= pb.bottom) return;
+  head.style.paddingTop = Math.max(0, Math.round(tb.bottom - pb.top) + 6) + "px";
+}
+/* —— side bar width: dragged from its left edge, remembered between sessions —— */
+function boardPosSetWidth(px) {
+  var root = document.getElementById("playboardRoot");
+  var panel = document.getElementById("boardPosPanel");
+  if (!panel) return 0;
+  var max = Math.max(260, ((root && root.clientWidth) || window.innerWidth || 1200) - 260);
+  var w = Math.round(Math.min(Math.max(px, 240), max));
+  panel.style.setProperty("--board-pos-w", w + "px");
+  boardPosFitCards();
+  boardPosClearTimer();
+  return w;
+}
+function boardPosRestoreWidth() {
+  var saved = 0;
+  try { saved = parseInt(localStorage.getItem(BOARD_POS_WIDTH_KEY) || "", 10); } catch (e) { saved = 0; }
+  if (saved >= 240) boardPosSetWidth(saved);
+}
+function boardPosReclampWidth() {
+  var panel = document.getElementById("boardPosPanel");
+  var cur = panel ? parseInt(panel.style.getPropertyValue("--board-pos-w"), 10) : 0;
+  if (cur >= 240) boardPosSetWidth(cur);
+  else { boardPosFitCards(); boardPosClearTimer(); }
+}
+function initBoardPosResize() {
+  var grip = document.getElementById("boardPosGrip");
+  var panel = document.getElementById("boardPosPanel");
+  if (!grip || !panel || grip._posResizeBound) return;
+  grip._posResizeBound = true;
+  var startX = 0, startW = 0, dragging = false;
+  function onMove(ev) {
+    if (!dragging) return;
+    ev.preventDefault();
+    /* Dragging left widens the panel, so width grows as x falls. */
+    boardPosSetWidth(startW + (startX - ev.clientX));
   }
-  if (at >= 0) boardPosState.scopes.splice(at, 1);
-  else boardPosState.scopes.push({ key: key, album: a, song: sg, pos: ps });
-  renderBoardPosGrid();
-  return boardPosState.scopes.length;
-}
-function boardPosScopeLabel(sc) {
-  var buf = sc.album + sc.song + sc.pos;
-  return boardEntryLabel(buf) || buf;
-}
-/** One row per song in scope: counts[0..4] = licks tagged position 1..5. */
-function boardPosRows() {
-  var soloAlbums = (typeof SOLO_MAP !== "undefined" && SOLO_MAP && SOLO_MAP.albums) ? SOLO_MAP.albums : [];
-  if (!soloAlbums.length) return [];
-  var want = {};
-  boardPosState.scopes.forEach(function(sc){
-    if (sc.album === "0") { want["*"] = true; return; }
-    var albumName = boardAlbumName(sc.album);
-    if (!albumName) return;
-    if (sc.song === "0") { want[albumName + "|*"] = true; return; }
-    var songName = boardSongNameAt(albumName, sc.song);
-    if (songName) want[albumName + "|" + songName] = true;
+  function onUp() {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("board-pos-resizing");
+    window.removeEventListener("pointermove", onMove, true);
+    window.removeEventListener("pointerup", onUp, true);
+    window.removeEventListener("pointercancel", onUp, true);
+    try {
+      localStorage.setItem(BOARD_POS_WIDTH_KEY, String(panel.getBoundingClientRect().width | 0));
+    } catch (e) {}
+  }
+  grip.addEventListener("pointerdown", function(ev){
+    ev.preventDefault();
+    dragging = true;
+    startX = ev.clientX;
+    startW = panel.getBoundingClientRect().width;
+    document.body.classList.add("board-pos-resizing");
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onUp, true);
   });
-  function inScope(albumName, songName) {
-    if (want["*"] && BOARD_ALBUM_CHRONO.indexOf(albumName) >= 0) return true;
-    return !!(want[albumName + "|*"] || want[albumName + "|" + songName]);
+  grip.addEventListener("dblclick", function(ev){
+    ev.preventDefault();
+    panel.style.removeProperty("--board-pos-w");
+    boardPosFitCards();
+    try { localStorage.removeItem(BOARD_POS_WIDTH_KEY); } catch (e) {}
+  });
+}
+
+/* —— the grid itself —— */
+/** Album a Board card's song sits on, for the grid's group headers. */
+function boardPosAlbumForSong(songName) {
+  var want = String(songName || "").trim();
+  if (!want) return "";
+  var maps = [];
+  if (typeof SOLO_MAP !== "undefined" && SOLO_MAP && SOLO_MAP.albums) maps.push(SOLO_MAP.albums);
+  if (typeof ALBUMS !== "undefined" && ALBUMS) maps.push(ALBUMS);
+  if (typeof ARRANGEMENT_MAP !== "undefined" && ARRANGEMENT_MAP && ARRANGEMENT_MAP.albums) maps.push(ARRANGEMENT_MAP.albums);
+  for (var i = 0; i < maps.length; i++) {
+    var list = maps[i] || [];
+    for (var j = 0; j < list.length; j++) {
+      var a = list[j];
+      if (!a || !a.songs) continue;
+      for (var k = 0; k < a.songs.length; k++) {
+        if (a.songs[k] && a.songs[k].song === want) return a.name || "";
+      }
+    }
   }
-  var rows = [];
-  soloAlbums.forEach(function(a){
-    if (!a || !a.name) return;
-    (a.songs || []).forEach(function(sObj){
-      if (!sObj || !sObj.song) return;
-      if (!inScope(a.name, sObj.song)) return;
-      var counts = [0, 0, 0, 0, 0];
-      var seen = {};
-      (sObj.licks || []).forEach(function(pair){
-        if (typeof isChipPair === "function" && !isChipPair(pair)) return;
-        if (!pair || !pair[0]) return;
-        var lick = String((pair[2] != null && pair[2] !== "") ? pair[2] : pair[0]).trim();
-        if (!lick || seen[lick]) return;
-        seen[lick] = true;
-        var hit = {};
-        (boardEntryPositions(pair, sObj.song) || []).forEach(function(pv){
-          var b = (typeof slotBase === "function") ? slotBase(pv) : parseInt(pv, 10);
-          if (!(b >= 1 && b <= 5) || hit[b]) return;
-          hit[b] = true;
-          counts[b - 1]++;
-        });
-      });
-      var total = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
-      rows.push({ album: a.name, song: sObj.song, counts: counts, total: total });
-    });
+  return "";
+}
+function boardPosSongIndex(album, song) {
+  var songs = (typeof boardFindAlbumSongs === "function") ? boardFindAlbumSongs(album) : [];
+  for (var i = 0; i < songs.length; i++) {
+    var n = songs[i] && (songs[i].song || songs[i].name);
+    if (n === song) return i;
+  }
+  return 99;
+}
+/** Position columns still showing, in order. */
+function boardPosVisibleCols() {
+  var out = [];
+  for (var p = 1; p <= 5; p++) if (!boardPosState.hiddenPos[String(p)]) out.push(p);
+  return out;
+}
+function boardPosSongKey(row) { return row.album + "|" + row.song; }
+/** One row per song on the Board; one Board card counts once, in its own position. */
+function boardPosRows() {
+  var bySong = {};
+  var order = [];
+  var queue = (typeof playQueue !== "undefined" && playQueue) ? playQueue : [];
+  queue.forEach(function(item){
+    if (!item) return;
+    var song = String(item.song || "").trim() || "Unlinked";
+    if (!bySong[song]) {
+      bySong[song] = { album: boardPosAlbumForSong(song), song: song, counts: [0,0,0,0,0], total: 0 };
+      order.push(song);
+    }
+    var pv = (typeof boardItemPos === "function") ? boardItemPos(item) : parseInt(item.pos, 10);
+    if (!(pv >= 1 && pv <= 5)) return;
+    bySong[song].counts[pv - 1]++;
+    bySong[song].total++;
+  });
+  var rows = order.map(function(n){ return bySong[n]; });
+  var albumIdx = {};
+  BOARD_ALBUM_CHRONO.forEach(function(n, i){ albumIdx[n] = i; });
+  rows.sort(function(a, b){
+    var ai = (a.album in albumIdx) ? albumIdx[a.album] : 99;
+    var bi = (b.album in albumIdx) ? albumIdx[b.album] : 99;
+    if (ai !== bi) return ai - bi;
+    var si = boardPosSongIndex(a.album, a.song);
+    var sj = boardPosSongIndex(b.album, b.song);
+    if (si !== sj) return si - sj;
+    return order.indexOf(a.song) - order.indexOf(b.song);
   });
   return rows;
 }
@@ -18245,50 +18475,80 @@ function renderBoardPosGrid() {
   var host = document.getElementById("boardPosGrid");
   var hint = document.getElementById("boardPosHint");
   if (!host) return;
-  var keyed = {};
-  boardPosState.scopes.forEach(function(sc){ if (sc.pos !== "0") keyed[sc.pos] = true; });
+  var cols = boardPosVisibleCols();
+  var hiddenCols = 5 - cols.length;
+  var allRows = boardPosRows();
+  var rows = allRows.filter(function(r){ return !boardPosState.hiddenSongs[boardPosSongKey(r)]; });
+  var hiddenRows = allRows.length - rows.length;
+  var keyed = boardPosState.keyPos || {};
+  var restore = document.getElementById("boardPosRestoreBtn");
+  if (restore) restore.hidden = !(hiddenCols || hiddenRows);
   if (hint) {
-    hint.innerHTML = boardPosState.scopes.length
-      ? boardPosState.scopes.map(function(sc){
-          return '<span class="board-pos-tag">' + boardPosEsc(boardPosScopeLabel(sc)) + '</span>';
-        }).join("")
-      : 'Type <strong>album\u00b7song\u00b7position</strong> + Enter on the Board (0 = all) and the songs land here \u2014 101 = Black Sabbath, every song, position 1.';
+    var onBoard = (typeof playQueue !== "undefined" && playQueue) ? playQueue.length : 0;
+    var tags = [];
+    if (onBoard) {
+      tags.push('<span class="board-pos-tag">' + onBoard
+        + (onBoard === 1 ? " lick" : " licks") + ' on the Board</span>');
+    }
+    if (hiddenCols || hiddenRows) {
+      var bits = [];
+      if (hiddenRows) bits.push(hiddenRows + (hiddenRows === 1 ? " song" : " songs"));
+      if (hiddenCols) bits.push(hiddenCols + (hiddenCols === 1 ? " position" : " positions"));
+      tags.push('<span class="board-pos-tag muted">' + bits.join(" + ") + ' hidden</span>');
+    }
+    hint.innerHTML = tags.length
+      ? tags.join("")
+      : 'A spreadsheet of the Board. Put licks up with <strong>album\u00b7song\u00b7position</strong> + Enter (0 = all) and they land here too. Click a column or a row to drop it.';
   }
-  var rows = boardPosRows();
-  if (!rows.length) {
-    host.innerHTML = '<div class="board-pos-empty">No songs in the grid yet.</div>';
+  if (!allRows.length) {
+    host.innerHTML = '<div class="board-pos-empty">Nothing on the Board yet.</div>';
     return;
   }
-  var p;
-  var html = '<table class="board-pos-table"><thead><tr><th class="sng">Song</th>';
-  for (p = 1; p <= 5; p++) {
-    html += '<th class="num p-' + p + (keyed[String(p)] ? " is-key" : "") + '" title="Position ' + p + '">' + p + '</th>';
+  if (!cols.length) {
+    host.innerHTML = '<div class="board-pos-empty">Every position column is hidden \u2014 Restore puts them back.</div>';
+    return;
   }
-  html += '<th class="num tot" title="All positions">All</th></tr></thead><tbody>';
+  if (!rows.length) {
+    host.innerHTML = '<div class="board-pos-empty">Every song row is hidden \u2014 Restore puts them back.</div>';
+    return;
+  }
+  var span = cols.length + 2;
+  var html = '<table class="board-pos-table"><thead><tr><th class="sng">Song</th>';
+  cols.forEach(function(p){
+    html += '<th class="num p-' + p + (keyed[String(p)] ? " is-key" : "")
+      + '" data-hide-pos="' + p + '" title="Position ' + p + ' \u2014 click to drop this column">' + p + '</th>';
+  });
+  html += '<th class="num tot" title="Total across the positions showing">All</th></tr></thead><tbody>';
   var lastAlbum = null;
-  var sum = [0, 0, 0, 0, 0];
+  var sum = {};
   var sumTot = 0;
+  cols.forEach(function(p){ sum[p] = 0; });
   rows.forEach(function(r){
     if (r.album !== lastAlbum) {
       lastAlbum = r.album;
-      html += '<tr class="board-pos-album"><td colspan="7">' + boardPosEsc(r.album) + '</td></tr>';
+      html += '<tr class="board-pos-album"><td colspan="' + span + '">'
+        + boardPosEsc(r.album || "Other") + '</td></tr>';
     }
-    html += '<tr><td class="sng" title="' + boardPosEsc(r.song) + '">' + boardPosEsc(r.song) + '</td>';
-    for (var q = 1; q <= 5; q++) {
-      var c = r.counts[q - 1];
-      sum[q - 1] += c;
-      html += '<td class="num' + (keyed[String(q)] ? " is-key" : "") + (c ? "" : " zero") + '">' + c + '</td>';
-    }
-    sumTot += r.total;
-    html += '<td class="num tot">' + r.total + '</td></tr>';
+    html += '<tr data-hide-song="' + boardPosEsc(boardPosSongKey(r)) + '" title="Click to drop this song">'
+      + '<td class="sng">' + boardPosEsc(r.song) + '</td>';
+    var rowTot = 0;
+    cols.forEach(function(p){
+      var c = r.counts[p - 1];
+      sum[p] += c;
+      rowTot += c;
+      html += '<td class="num' + (keyed[String(p)] ? " is-key" : "") + (c ? "" : " zero") + '">' + c + '</td>';
+    });
+    sumTot += rowTot;
+    html += '<td class="num tot">' + rowTot + '</td></tr>';
   });
   html += '</tbody><tfoot><tr><td class="sng">Total</td>';
-  for (p = 1; p <= 5; p++) {
-    html += '<td class="num' + (keyed[String(p)] ? " is-key" : "") + '">' + sum[p - 1] + '</td>';
-  }
+  cols.forEach(function(p){
+    html += '<td class="num' + (keyed[String(p)] ? " is-key" : "") + '">' + sum[p] + '</td>';
+  });
   html += '<td class="num tot">' + sumTot + '</td></tr></tfoot></table>';
   host.innerHTML = html;
 }
+
 function revealSong(prefix) {
   if (enqueueLibraryByFilter(function(n){ return lickMatchesPrefix(n, prefix); })) return;
   // I/P/W/H/R: toggle song licks (IM-/P-/WP-/HOD-/RS-). Same flip rule as A/B/C/D.
