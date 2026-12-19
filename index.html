@@ -11329,7 +11329,7 @@ function pullPlayQueue() {
 }
 function openPlayWindow() {
   var base = location.href.split("?")[0].split("#")[0];
-  var url = base + "?playboard=1&v=300";
+  var url = base + "?playboard=1&v=301";
   /* Centered popup window (not a tab) — no LL resize/move */
   var availL = (window.screen && typeof screen.availLeft === "number") ? screen.availLeft : 0;
   var availT = (window.screen && typeof screen.availTop === "number") ? screen.availTop : 0;
@@ -11358,7 +11358,7 @@ function openPlayWindow() {
     return null;
   }
   try {
-    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=300") < 0) {
+    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=301") < 0) {
       w.location.href = url;
     }
   } catch (e) {}
@@ -16650,7 +16650,7 @@ function pasteSongSectionAt(ai, si, ci) {
 var CATALOG = [
   ["IM-1-1A","B"],["IM-1-2A","B"],["IM-1-3A","B"],["IM-1-4A","B"],["IM-1-5A","B"],
   ["IM-1-1B","B"],["IM-1-2B","B"],
-  ["IM-2-1B","B"],["IM-2-2B","B"],["IM-2-3B","B"],["IM-2-4B","B"],["IM-2-5B","B"],
+  ["IM-2-1B","B"],["IM-2-2B","B"],["IM-2-4B","B"],["IM-2-5B","B"],
   ["P-1A","B"],["P-1B","B"],["P-2B","B"],["P-3B","B"],["P-4B","B"],
   ["WP-1-1A","B"],["WP-1-2A","B"],["WP-1-3A","B"],["WP-1-4A","B"],["WP-1-1B","B"],["WP-1-1D","B"],
   ["WP-2-1B","B"],["WP-2-2B","B"],["WP-2-3B","B"],["WP-2-4B","B"],
@@ -18456,7 +18456,33 @@ function boardPosVisibleCols() {
   return out;
 }
 function boardPosSongKey(row) { return row.song; }
-/** One row per song on the Board; one Board card counts once, in its own position. */
+/** Lowest fretting position a Board card's lick is tagged with (1-5).
+ *  A lick tagged 2 and 3 counts once, under 2, rather than once per position. */
+function boardPosLowestFor(item) {
+  var want = String((item && item.lick) || "").trim();
+  var song = String((item && item.song) || "").trim();
+  var best = null;
+  if (want && typeof SOLO_MAP !== "undefined" && SOLO_MAP && SOLO_MAP.albums) {
+    SOLO_MAP.albums.forEach(function(a){
+      ((a && a.songs) || []).forEach(function(sObj){
+        if (!sObj) return;
+        if (song && sObj.song !== song) return;
+        (sObj.licks || []).forEach(function(pair){
+          if (typeof isChipPair === "function" && !isChipPair(pair)) return;
+          var sl = String((pair[2] != null && pair[2] !== "") ? pair[2] : (pair[0] || "")).trim();
+          if (sl !== want) return;
+          (boardEntryPositions(pair, sObj.song || song) || []).forEach(function(pv){
+            var bse = (typeof slotBase === "function") ? slotBase(pv) : parseInt(pv, 10);
+            if (bse >= 1 && bse <= 5 && (best === null || bse < best)) best = bse;
+          });
+        });
+      });
+    });
+  }
+  if (best === null && typeof boardItemPos === "function") best = boardItemPos(item);
+  return best;
+}
+/** One row per song on the Board; one Board card counts once, in its lowest position. */
 function boardPosRows() {
   var bySong = {};
   var order = [];
@@ -18468,7 +18494,7 @@ function boardPosRows() {
       bySong[song] = { album: boardPosAlbumForSong(song), song: song, counts: [0,0,0,0,0], total: 0 };
       order.push(song);
     }
-    var pv = (typeof boardItemPos === "function") ? boardItemPos(item) : parseInt(item.pos, 10);
+    var pv = boardPosLowestFor(item);
     if (!(pv >= 1 && pv <= 5)) return;
     bySong[song].counts[pv - 1]++;
     bySong[song].total++;
