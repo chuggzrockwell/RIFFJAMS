@@ -5406,15 +5406,15 @@
     color: rgba(255,255,255,.5);
   }
   .board-pos-table thead th.num[data-hide-pos],
-  .board-pos-table tbody tr[data-hide-song] { cursor: pointer; }
+  .board-pos-table tbody tr[data-board-song] { cursor: pointer; }
   .board-pos-table thead th.num[data-hide-pos]:hover {
     background: #3a2150;
     color: #fff;
   }
-  .board-pos-table tbody tr[data-hide-song]:hover td {
+  .board-pos-table tbody tr[data-board-song]:hover td {
     background: rgba(163,73,164,.22);
   }
-  .board-pos-table tbody tr[data-hide-song]:hover td.sng { color: #fff; }
+  .board-pos-table tbody tr[data-board-song]:hover td.sng { color: #fff; }
 
   /* —— Side bar: drag the left edge to resize —— */
   .board-pos-panel {
@@ -11302,6 +11302,25 @@ function clearPlayQueueByKind(kind) {
   }
   if (typeof updateBoardEntryMeta === "function") updateBoardEntryMeta();
 }
+/** Take every Board card for one song off the Board (song row click on the chart). */
+function clearPlayQueueBySong(song) {
+  var want = String(song || "").trim();
+  if (!want) return;
+  var before = playQueue.length;
+  playQueue = playQueue.filter(function(item){
+    return String((item && item.song) || "").trim() !== want;
+  });
+  if (playQueue.length === before) return;
+  if (boardActiveKey && findPlayIndex(boardActiveKey) < 0) boardActiveKey = null;
+  publishPlayQueue();
+  if (typeof renderPlayBoard === "function") renderPlayBoard();
+  if (typeof syncAllPlaySelections === "function") syncAllPlaySelections();
+  else {
+    if (typeof syncPlayChipClasses === "function") syncPlayChipClasses();
+    if (typeof syncPlayLibraryClasses === "function") syncPlayLibraryClasses();
+  }
+  if (typeof updateBoardEntryMeta === "function") updateBoardEntryMeta();
+}
 function pullPlayQueue() {
   try {
     var raw = localStorage.getItem(PLAY_QUEUE_KEY);
@@ -11310,7 +11329,7 @@ function pullPlayQueue() {
 }
 function openPlayWindow() {
   var base = location.href.split("?")[0].split("#")[0];
-  var url = base + "?playboard=1&v=299";
+  var url = base + "?playboard=1&v=300";
   /* Centered popup window (not a tab) — no LL resize/move */
   var availL = (window.screen && typeof screen.availLeft === "number") ? screen.availLeft : 0;
   var availT = (window.screen && typeof screen.availTop === "number") ? screen.availTop : 0;
@@ -11339,7 +11358,7 @@ function openPlayWindow() {
     return null;
   }
   try {
-    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=299") < 0) {
+    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=300") < 0) {
       w.location.href = url;
     }
   } catch (e) {}
@@ -18218,8 +18237,9 @@ function commitBoardEntry() {
    position that actually has licks up there (an all-zero position is left
    out), each cell the number of that song's Board cards in that position. It mirrors the Board, so it repaints whenever the Board
    does and opens showing whatever is already up there. Clicking a position
-   column or a song row drops it from the chart (Restore puts them back). */
-var boardPosState = { hiddenPos: {}, hiddenSongs: {}, keyPos: {} };
+   column drops it from the chart (Restore puts it back); clicking a song row
+   takes that song's licks off the Board, so its row goes with them. */
+var boardPosState = { hiddenPos: {}, keyPos: {} };
 var BOARD_POS_WIDTH_KEY = "board-pos-width";
 
 function boardPosEsc(str) {
@@ -18286,10 +18306,10 @@ function initBoardPosPanel() {
   if (restore) restore.onclick = function(e){
     e.preventDefault();
     boardPosState.hiddenPos = {};
-    boardPosState.hiddenSongs = {};
     renderBoardPosGrid();
   };
-  /* Click a position column or a song row to drop it from the chart. */
+  /* A position column click drops the column; a song row click takes that
+     song's licks off the Board, which drops its row from the chart with them. */
   var grid = document.getElementById("boardPosGrid");
   if (grid) grid.onclick = function(e){
     if (!e.target || !e.target.closest) return;
@@ -18299,11 +18319,8 @@ function initBoardPosPanel() {
       renderBoardPosGrid();
       return;
     }
-    var tr = e.target.closest("tr[data-hide-song]");
-    if (tr) {
-      boardPosState.hiddenSongs[tr.getAttribute("data-hide-song")] = true;
-      renderBoardPosGrid();
-    }
+    var tr = e.target.closest("tr[data-board-song]");
+    if (tr) clearPlayQueueBySong(tr.getAttribute("data-board-song"));
   };
   boardPosRestoreWidth();
   initBoardPosResize();
@@ -18313,7 +18330,6 @@ function initBoardPosPanel() {
 /** Clearing the Board empties the chart with it, and puts removed rows back. */
 function boardPosClearScopes() {
   boardPosState.hiddenPos = {};
-  boardPosState.hiddenSongs = {};
   boardPosState.keyPos = {};
 }
 /** An album·song·position entry only decides which column is highlighted. */
@@ -18439,7 +18455,7 @@ function boardPosVisibleCols() {
   for (var p = 1; p <= 5; p++) if (!boardPosState.hiddenPos[String(p)]) out.push(p);
   return out;
 }
-function boardPosSongKey(row) { return row.album + "|" + row.song; }
+function boardPosSongKey(row) { return row.song; }
 /** One row per song on the Board; one Board card counts once, in its own position. */
 function boardPosRows() {
   var bySong = {};
@@ -18477,9 +18493,8 @@ function renderBoardPosGrid() {
   if (!host) return;
   var cols = boardPosVisibleCols();
   var hiddenCols = 5 - cols.length;
-  var allRows = boardPosRows();
-  var rows = allRows.filter(function(r){ return !boardPosState.hiddenSongs[boardPosSongKey(r)]; });
-  var hiddenRows = allRows.length - rows.length;
+  var rows = boardPosRows();
+  var allRows = rows;
   /* A position with nothing in it anywhere is left out rather than drawn as a
      column of zeros - the grid only carries positions actually on the Board. */
   var liveCols = cols.filter(function(pn){
@@ -18487,7 +18502,7 @@ function renderBoardPosGrid() {
   });
   var keyed = boardPosState.keyPos || {};
   var restore = document.getElementById("boardPosRestoreBtn");
-  if (restore) restore.hidden = !(hiddenCols || hiddenRows);
+  if (restore) restore.hidden = !hiddenCols;
   if (hint) {
     var onBoard = (typeof playQueue !== "undefined" && playQueue) ? playQueue.length : 0;
     var tags = [];
@@ -18495,11 +18510,9 @@ function renderBoardPosGrid() {
       tags.push('<span class="board-pos-tag">' + onBoard
         + (onBoard === 1 ? " lick" : " licks") + ' on the Board</span>');
     }
-    if (hiddenCols || hiddenRows) {
-      var bits = [];
-      if (hiddenRows) bits.push(hiddenRows + (hiddenRows === 1 ? " song" : " songs"));
-      if (hiddenCols) bits.push(hiddenCols + (hiddenCols === 1 ? " position" : " positions"));
-      tags.push('<span class="board-pos-tag muted">' + bits.join(" + ") + ' hidden</span>');
+    if (hiddenCols) {
+      tags.push('<span class="board-pos-tag muted">' + hiddenCols
+        + (hiddenCols === 1 ? " position" : " positions") + ' hidden</span>');
     }
     hint.innerHTML = tags.length
       ? tags.join("")
@@ -18507,10 +18520,6 @@ function renderBoardPosGrid() {
   }
   if (!allRows.length) {
     host.innerHTML = '<div class="board-pos-empty">Nothing on the Board yet.</div>';
-    return;
-  }
-  if (!rows.length) {
-    host.innerHTML = '<div class="board-pos-empty">Every song row is hidden \u2014 Restore puts them back.</div>';
     return;
   }
   if (!liveCols.length) {
@@ -18534,7 +18543,8 @@ function renderBoardPosGrid() {
       html += '<tr class="board-pos-album"><td colspan="' + span + '">'
         + boardPosEsc(r.album || "Other") + '</td></tr>';
     }
-    html += '<tr data-hide-song="' + boardPosEsc(boardPosSongKey(r)) + '" title="Click to drop this song">'
+    html += '<tr data-board-song="' + boardPosEsc(r.song)
+      + '" title="Click to take this song\u2019s licks off the Board">'
       + '<td class="sng">' + boardPosEsc(r.song) + '</td>';
     var rowTot = 0;
     liveCols.forEach(function(p){
