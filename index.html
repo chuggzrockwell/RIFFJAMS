@@ -11310,7 +11310,7 @@ function pullPlayQueue() {
 }
 function openPlayWindow() {
   var base = location.href.split("?")[0].split("#")[0];
-  var url = base + "?playboard=1&v=298";
+  var url = base + "?playboard=1&v=299";
   /* Centered popup window (not a tab) — no LL resize/move */
   var availL = (window.screen && typeof screen.availLeft === "number") ? screen.availLeft : 0;
   var availT = (window.screen && typeof screen.availTop === "number") ? screen.availTop : 0;
@@ -11339,7 +11339,7 @@ function openPlayWindow() {
     return null;
   }
   try {
-    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=298") < 0) {
+    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=299") < 0) {
       w.location.href = url;
     }
   } catch (e) {}
@@ -18215,8 +18215,8 @@ function commitBoardEntry() {
 /* —— Playboard: Licks by position ——————————————————————————————
    A resizable right side bar holding a spreadsheet of the Board itself: one
    row per song showing on the Board, one column per pentatonic fretting
-   position 1–5, each cell the number of that song's Board cards sitting in
-   that position. It mirrors the Board, so it repaints whenever the Board
+   position that actually has licks up there (an all-zero position is left
+   out), each cell the number of that song's Board cards in that position. It mirrors the Board, so it repaints whenever the Board
    does and opens showing whatever is already up there. Clicking a position
    column or a song row drops it from the chart (Restore puts them back). */
 var boardPosState = { hiddenPos: {}, hiddenSongs: {}, keyPos: {} };
@@ -18480,6 +18480,11 @@ function renderBoardPosGrid() {
   var allRows = boardPosRows();
   var rows = allRows.filter(function(r){ return !boardPosState.hiddenSongs[boardPosSongKey(r)]; });
   var hiddenRows = allRows.length - rows.length;
+  /* A position with nothing in it anywhere is left out rather than drawn as a
+     column of zeros - the grid only carries positions actually on the Board. */
+  var liveCols = cols.filter(function(pn){
+    return rows.some(function(r){ return r.counts[pn - 1] > 0; });
+  });
   var keyed = boardPosState.keyPos || {};
   var restore = document.getElementById("boardPosRestoreBtn");
   if (restore) restore.hidden = !(hiddenCols || hiddenRows);
@@ -18504,17 +18509,17 @@ function renderBoardPosGrid() {
     host.innerHTML = '<div class="board-pos-empty">Nothing on the Board yet.</div>';
     return;
   }
-  if (!cols.length) {
-    host.innerHTML = '<div class="board-pos-empty">Every position column is hidden \u2014 Restore puts them back.</div>';
-    return;
-  }
   if (!rows.length) {
     host.innerHTML = '<div class="board-pos-empty">Every song row is hidden \u2014 Restore puts them back.</div>';
     return;
   }
-  var span = cols.length + 2;
+  if (!liveCols.length) {
+    host.innerHTML = '<div class="board-pos-empty">Every position on the Board is hidden \u2014 Restore puts them back.</div>';
+    return;
+  }
+  var span = liveCols.length + 2;
   var html = '<table class="board-pos-table"><thead><tr><th class="sng">Song</th>';
-  cols.forEach(function(p){
+  liveCols.forEach(function(p){
     html += '<th class="num p-' + p + (keyed[String(p)] ? " is-key" : "")
       + '" data-hide-pos="' + p + '" title="Position ' + p + ' \u2014 click to drop this column">' + p + '</th>';
   });
@@ -18522,7 +18527,7 @@ function renderBoardPosGrid() {
   var lastAlbum = null;
   var sum = {};
   var sumTot = 0;
-  cols.forEach(function(p){ sum[p] = 0; });
+  liveCols.forEach(function(p){ sum[p] = 0; });
   rows.forEach(function(r){
     if (r.album !== lastAlbum) {
       lastAlbum = r.album;
@@ -18532,7 +18537,7 @@ function renderBoardPosGrid() {
     html += '<tr data-hide-song="' + boardPosEsc(boardPosSongKey(r)) + '" title="Click to drop this song">'
       + '<td class="sng">' + boardPosEsc(r.song) + '</td>';
     var rowTot = 0;
-    cols.forEach(function(p){
+    liveCols.forEach(function(p){
       var c = r.counts[p - 1];
       sum[p] += c;
       rowTot += c;
@@ -18542,7 +18547,7 @@ function renderBoardPosGrid() {
     html += '<td class="num tot">' + rowTot + '</td></tr>';
   });
   html += '</tbody><tfoot><tr><td class="sng">Total</td>';
-  cols.forEach(function(p){
+  liveCols.forEach(function(p){
     html += '<td class="num' + (keyed[String(p)] ? " is-key" : "") + '">' + sum[p] + '</td>';
   });
   html += '<td class="num tot">' + sumTot + '</td></tr></tfoot></table>';
