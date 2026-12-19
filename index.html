@@ -5159,6 +5159,198 @@
     }
   }
   /* ==================== END MOBILE-ONLY LAYOUT ==================== */
+
+  /* —— Playboard: Licks by position (right side panel + song x position grid) —— */
+  body.playboard-mode #playboardRoot {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+  }
+  body.playboard-mode .sec-play-pane { min-width: 0; }
+  body.playboard-mode.board-pos-open .sec-play-pane {
+    flex: 1 1 0;
+    width: auto;
+  }
+  .sec-play-clear.board-pos-toggle.on {
+    background: #2a1f3d;
+    border-color: #a349a4;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(163,73,164,.55);
+  }
+  .board-pos-panel {
+    display: none;
+    flex: 0 0 clamp(300px, 34vw, 540px);
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: #0e0e10;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.28);
+    overflow: hidden;
+  }
+  body.playboard-mode.board-pos-open .board-pos-panel { display: flex; }
+  /* Side bar sits beside the licks, never on top of them: cap the cards to the
+     narrowed board so every tab shrinks to fit instead of overlapping. */
+  body.playboard-mode.board-pos-open .sec-play-card img {
+    max-width: var(--board-img-cap, none);
+    max-height: var(--board-img-cap-h, none);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  body.playboard-mode.board-pos-open .sec-play-card {
+    max-width: 100%;
+  }
+  .board-pos-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .board-pos-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: "Paranoid Title", "Black Ops One", cursive;
+    font-size: 0.9rem;
+    letter-spacing: .04em;
+    color: #e8e6e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .board-pos-btn {
+    appearance: none;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #3a3f4d;
+    background: #1a1d26;
+    color: #e8e6e1;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    cursor: pointer;
+    user-select: none;
+  }
+  .board-pos-btn:hover { background: #232734; }
+  .board-pos-btn.x { padding: 5px 9px; font-size: 0.85rem; line-height: 1; }
+  .board-pos-hint {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.7rem;
+    line-height: 1.45;
+    color: rgba(255,255,255,.55);
+  }
+  .board-pos-hint strong { color: rgba(255,255,255,.8); }
+  .board-pos-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid #3a3f4d;
+    background: #171a22;
+    color: rgba(255,255,255,.78);
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .board-pos-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.07);
+  }
+  .board-pos-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+  .board-pos-scroll::-webkit-scrollbar-thumb { background: #3a3f4d; border-radius: 8px; }
+  .board-pos-scroll::-webkit-scrollbar-track { background: transparent; }
+  .board-pos-empty {
+    padding: 20px 10px;
+    text-align: center;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,.4);
+  }
+  .board-pos-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.74rem;
+    color: #e8e6e1;
+    table-layout: fixed;
+  }
+  .board-pos-table th,
+  .board-pos-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    border-right: 1px solid rgba(255,255,255,.06);
+  }
+  .board-pos-table th:last-child,
+  .board-pos-table td:last-child { border-right: 0; }
+  .board-pos-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #15171f;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    color: rgba(255,255,255,.75);
+  }
+  .board-pos-table .sng {
+    width: auto;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .board-pos-table .num {
+    width: 34px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .board-pos-table .tot { width: 40px; color: rgba(255,255,255,.72); }
+  .board-pos-table td.zero { color: rgba(255,255,255,.26); font-weight: 500; }
+  .board-pos-table th.num.p-1 { color: #c07fe0; }
+  .board-pos-table th.num.p-2 { color: #f08080; }
+  .board-pos-table th.num.p-3 { color: #6fdc96; }
+  .board-pos-table th.num.p-4 { color: #f0da76; }
+  .board-pos-table th.num.p-5 { color: #86b4ef; }
+  .board-pos-table .is-key { background: rgba(163,73,164,.16); }
+  .board-pos-table thead th.is-key { background: #2a1f3d; }
+  .board-pos-table tr.board-pos-album td {
+    background: #1c2130;
+    font-family: "Paranoid Title", "Black Ops One", cursive;
+    font-size: 0.72rem;
+    letter-spacing: .05em;
+    color: #d9d6cf;
+    border-right: 0;
+  }
+  .board-pos-table tfoot td {
+    position: sticky;
+    bottom: 0;
+    background: #15171f;
+    font-weight: 800;
+    border-bottom: 0;
+  }
+  @media (max-width: 860px) {
+    body.playboard-mode #playboardRoot { flex-direction: column; }
+    .board-pos-panel {
+      flex: 0 0 auto;
+      height: auto;
+      max-height: 48%;
+    }
+  }
 </style>
 </head>
 <body class="home-mode">
@@ -10973,6 +11165,7 @@ function clearPlayQueue() {
   if (typeof boardRefreshState !== "undefined" && boardRefreshState.on) boardRefreshSetOn(false);
   playQueue = [];
   boardActiveKey = null;
+  if (typeof boardPosClearScopes === "function") boardPosClearScopes();
   publishPlayQueue();
   if (typeof renderPlayBoard === "function") renderPlayBoard();
   if (typeof syncAllPlaySelections === "function") syncAllPlaySelections();
@@ -11009,7 +11202,7 @@ function pullPlayQueue() {
 }
 function openPlayWindow() {
   var base = location.href.split("?")[0].split("#")[0];
-  var url = base + "?playboard=1&v=296";
+  var url = base + "?playboard=1&v=297";
   /* Centered popup window (not a tab) — no LL resize/move */
   var availL = (window.screen && typeof screen.availLeft === "number") ? screen.availLeft : 0;
   var availT = (window.screen && typeof screen.availTop === "number") ? screen.availTop : 0;
@@ -11038,7 +11231,7 @@ function openPlayWindow() {
     return null;
   }
   try {
-    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=296") < 0) {
+    if (w.location && w.location.href && w.location.href.indexOf("playboard=1") >= 0 && w.location.href.indexOf("v=297") < 0) {
       w.location.href = url;
     }
   } catch (e) {}
@@ -11301,6 +11494,7 @@ function initPlayboardPage() {
     + '<button type="button" class="sec-play-clear" id="secPlayRandomize" title="Shuffle Board order (Z)">Randomize</button>'
     + '<button type="button" class="sec-play-clear" id="secPlayClear" title="Clear all licks (Shift+C or 0 then Enter)">Clear</button>'
     + '<button type="button" class="sec-play-clear board-rf-toggle" id="boardRefreshToggle" aria-pressed="false" title="Lick refresh mode: new batch every few seconds (R)">Refresh</button>'
+    + '<button type="button" class="sec-play-clear board-pos-toggle" id="boardPosToggle" aria-pressed="false" title="Licks by position: song x position counts in a side bar (P)">Licks by position</button>'
     + '<div class="sec-play-meta" id="secPlayMeta">Solo — album·song·position + Enter (0 = all)</div>'
     + '</div>'
     + boardRefreshBarHtml()
@@ -11319,7 +11513,9 @@ function initPlayboardPage() {
     + '</div>'
     + '</div>'
     + '<div class="sec-play-board" id="secPlayBoard"><div class="sec-play-empty">Click a card to remove · drag to reorder · album·song·position + Enter to add (0 = all; 200 = whole album).</div></div>'
-    + '</aside></div></div>';
+    + '</aside>'
+    + boardPosPanelHtml()
+    + '</div></div>';
   pullPlayQueue();
   trimPlayQueueToFit();
   bindPlaySync();
@@ -11350,11 +11546,13 @@ function initPlayboardPage() {
     clearPlayQueue();
   };
   initBoardRefresh();
+  initBoardPosPanel();
   /* Explicit Board player only — empty board clicks must not pause / claim SM leadership */
   if (typeof initBoardPlayer === "function") initBoardPlayer();
   window.addEventListener("resize", function(){
     if (trimPlayQueueToFit()) publishPlayQueue();
     renderPlayBoard();
+    boardPosFitCards();
   });
   function onPlayboardKey(e){
     var tag = (e.target && e.target.tagName) || "";
@@ -11382,6 +11580,13 @@ function initPlayboardPage() {
       boardRefreshSetOn(!boardRefreshState.on);
       return;
     }
+    /* P: Licks-by-position side bar on/off */
+    if (!e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && (k === "p" || e.code === "KeyP")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      boardPosTogglePanel();
+      return;
+    }
     if (!e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && (k === "n" || e.code === "KeyN") && boardRefreshState.on) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -11402,6 +11607,7 @@ function initPlayboardPage() {
       e.stopImmediatePropagation();
       if (boardRefreshPanelOpen()) { boardRefreshTogglePanel(false); return; }
       if (boardEntryBuf) { boardEntryBuf = ""; updateBoardEntryMeta(); return; }
+      if (boardPosPanelOpen()) { boardPosTogglePanel(false); return; }
       window.close();
       return;
     }
@@ -17891,9 +18097,197 @@ function commitBoardEntry() {
   if (buf === "0") { clearPlayQueue(); updateBoardEntryMeta(); return; }
   var c = boardParseCode(buf);
   if (!c) { updateBoardEntryMeta(); return; }
+  boardPosAddScope(c.album, c.song, c.pos);
   var n = queueAlbumSongPosForBoard(c.album, c.song, c.pos !== "0" ? c.pos : null);
   if (n !== 0) updateBoardEntryMeta();
   /* n===0: keep the "no matching licks" line from queue */
+}
+/* —— Playboard: Licks by position ——————————————————————————————
+   A right side bar holding a spreadsheet-style grid: one row per song, one
+   column per pentatonic fretting position 1–5, each cell the number of that
+   song's licks sitting in that position. It is fed by the Board's own
+   album·song·position entry, so 101 (Black Sabbath, all songs, position 1) or
+   202 (Paranoid, all songs, position 2) fills the grid at the same time as it
+   fills the Board. Positions resolve exactly the way the Board resolves them
+   (boardEntryPositions: Solo pair[3] → Song Map fretting → Solo code digit). */
+var boardPosState = { scopes: [] };
+
+function boardPosEsc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function boardPosPanelHtml() {
+  return '<aside class="board-pos-panel" id="boardPosPanel" aria-label="Licks by position">'
+    + '<div class="board-pos-head">'
+    +   '<span class="board-pos-title">Licks by position</span>'
+    +   '<button type="button" class="board-pos-btn" id="boardPosClearBtn" title="Empty the grid">Clear</button>'
+    +   '<button type="button" class="board-pos-btn x" id="boardPosCloseBtn" title="Close (Esc)" aria-label="Close">\u00d7</button>'
+    + '</div>'
+    + '<div class="board-pos-hint" id="boardPosHint"></div>'
+    + '<div class="board-pos-scroll"><div id="boardPosGrid"></div></div>'
+    + '</aside>';
+}
+function boardPosPanelOpen() {
+  return !!document.getElementById("boardPosPanel")
+    && document.body.classList.contains("board-pos-open");
+}
+/** Cap Board tabs to the narrowed pane so the side bar never overlaps a lick. */
+function boardPosFitCards() {
+  var board = document.getElementById("secPlayBoard");
+  if (!board) return;
+  if (!boardPosPanelOpen()) {
+    board.style.removeProperty("--board-img-cap");
+    board.style.removeProperty("--board-img-cap-h");
+    return;
+  }
+  var pane = document.getElementById("secPlayPane");
+  var w = (pane && pane.clientWidth) || board.clientWidth || 0;
+  if (w <= 0) return;
+  /* pane padding (20) + card padding (16) + scrollbar (10) */
+  var capW = Math.max(160, w - 46);
+  var capH = Math.max(140, Math.round((window.innerHeight || 800) * 0.38));
+  board.style.setProperty("--board-img-cap", capW + "px");
+  board.style.setProperty("--board-img-cap-h", capH + "px");
+}
+function boardPosTogglePanel(open) {
+  var want = (open == null) ? !boardPosPanelOpen() : !!open;
+  document.body.classList.toggle("board-pos-open", want);
+  var btn = document.getElementById("boardPosToggle");
+  if (btn) {
+    btn.setAttribute("aria-pressed", want ? "true" : "false");
+    btn.classList.toggle("on", want);
+  }
+  boardPosFitCards();
+  if (want) renderBoardPosGrid();
+}
+function initBoardPosPanel() {
+  var btn = document.getElementById("boardPosToggle");
+  if (btn) btn.onclick = function(e){ e.preventDefault(); boardPosTogglePanel(); };
+  var close = document.getElementById("boardPosCloseBtn");
+  if (close) close.onclick = function(e){ e.preventDefault(); boardPosTogglePanel(false); };
+  var clear = document.getElementById("boardPosClearBtn");
+  if (clear) clear.onclick = function(e){ e.preventDefault(); boardPosClearScopes(); };
+  renderBoardPosGrid();
+}
+function boardPosClearScopes() {
+  if (!boardPosState.scopes.length) return;
+  boardPosState.scopes = [];
+  renderBoardPosGrid();
+}
+/** Toggle one album·song·position entry in and out of the grid, like the Board does. */
+function boardPosAddScope(albumDigit, songDigit, posDigit) {
+  var a = String(albumDigit == null ? "" : albumDigit);
+  var sg = String(songDigit == null ? "" : songDigit);
+  var ps = String(posDigit == null || posDigit === "" ? "0" : posDigit);
+  if (!/^[0-8]$/.test(a) || !/^(10|[0-9])$/.test(sg) || !/^[0-5]$/.test(ps)) return 0;
+  if (a === "0" && sg !== "0") return 0;
+  var key = a + "|" + sg + "|" + ps;
+  var at = -1;
+  for (var i = 0; i < boardPosState.scopes.length; i++) {
+    if (boardPosState.scopes[i].key === key) { at = i; break; }
+  }
+  if (at >= 0) boardPosState.scopes.splice(at, 1);
+  else boardPosState.scopes.push({ key: key, album: a, song: sg, pos: ps });
+  renderBoardPosGrid();
+  return boardPosState.scopes.length;
+}
+function boardPosScopeLabel(sc) {
+  var buf = sc.album + sc.song + sc.pos;
+  return boardEntryLabel(buf) || buf;
+}
+/** One row per song in scope: counts[0..4] = licks tagged position 1..5. */
+function boardPosRows() {
+  var soloAlbums = (typeof SOLO_MAP !== "undefined" && SOLO_MAP && SOLO_MAP.albums) ? SOLO_MAP.albums : [];
+  if (!soloAlbums.length) return [];
+  var want = {};
+  boardPosState.scopes.forEach(function(sc){
+    if (sc.album === "0") { want["*"] = true; return; }
+    var albumName = boardAlbumName(sc.album);
+    if (!albumName) return;
+    if (sc.song === "0") { want[albumName + "|*"] = true; return; }
+    var songName = boardSongNameAt(albumName, sc.song);
+    if (songName) want[albumName + "|" + songName] = true;
+  });
+  function inScope(albumName, songName) {
+    if (want["*"] && BOARD_ALBUM_CHRONO.indexOf(albumName) >= 0) return true;
+    return !!(want[albumName + "|*"] || want[albumName + "|" + songName]);
+  }
+  var rows = [];
+  soloAlbums.forEach(function(a){
+    if (!a || !a.name) return;
+    (a.songs || []).forEach(function(sObj){
+      if (!sObj || !sObj.song) return;
+      if (!inScope(a.name, sObj.song)) return;
+      var counts = [0, 0, 0, 0, 0];
+      var seen = {};
+      (sObj.licks || []).forEach(function(pair){
+        if (typeof isChipPair === "function" && !isChipPair(pair)) return;
+        if (!pair || !pair[0]) return;
+        var lick = String((pair[2] != null && pair[2] !== "") ? pair[2] : pair[0]).trim();
+        if (!lick || seen[lick]) return;
+        seen[lick] = true;
+        var hit = {};
+        (boardEntryPositions(pair, sObj.song) || []).forEach(function(pv){
+          var b = (typeof slotBase === "function") ? slotBase(pv) : parseInt(pv, 10);
+          if (!(b >= 1 && b <= 5) || hit[b]) return;
+          hit[b] = true;
+          counts[b - 1]++;
+        });
+      });
+      var total = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
+      rows.push({ album: a.name, song: sObj.song, counts: counts, total: total });
+    });
+  });
+  return rows;
+}
+function renderBoardPosGrid() {
+  var host = document.getElementById("boardPosGrid");
+  var hint = document.getElementById("boardPosHint");
+  if (!host) return;
+  var keyed = {};
+  boardPosState.scopes.forEach(function(sc){ if (sc.pos !== "0") keyed[sc.pos] = true; });
+  if (hint) {
+    hint.innerHTML = boardPosState.scopes.length
+      ? boardPosState.scopes.map(function(sc){
+          return '<span class="board-pos-tag">' + boardPosEsc(boardPosScopeLabel(sc)) + '</span>';
+        }).join("")
+      : 'Type <strong>album\u00b7song\u00b7position</strong> + Enter on the Board (0 = all) and the songs land here \u2014 101 = Black Sabbath, every song, position 1.';
+  }
+  var rows = boardPosRows();
+  if (!rows.length) {
+    host.innerHTML = '<div class="board-pos-empty">No songs in the grid yet.</div>';
+    return;
+  }
+  var p;
+  var html = '<table class="board-pos-table"><thead><tr><th class="sng">Song</th>';
+  for (p = 1; p <= 5; p++) {
+    html += '<th class="num p-' + p + (keyed[String(p)] ? " is-key" : "") + '" title="Position ' + p + '">' + p + '</th>';
+  }
+  html += '<th class="num tot" title="All positions">All</th></tr></thead><tbody>';
+  var lastAlbum = null;
+  var sum = [0, 0, 0, 0, 0];
+  var sumTot = 0;
+  rows.forEach(function(r){
+    if (r.album !== lastAlbum) {
+      lastAlbum = r.album;
+      html += '<tr class="board-pos-album"><td colspan="7">' + boardPosEsc(r.album) + '</td></tr>';
+    }
+    html += '<tr><td class="sng" title="' + boardPosEsc(r.song) + '">' + boardPosEsc(r.song) + '</td>';
+    for (var q = 1; q <= 5; q++) {
+      var c = r.counts[q - 1];
+      sum[q - 1] += c;
+      html += '<td class="num' + (keyed[String(q)] ? " is-key" : "") + (c ? "" : " zero") + '">' + c + '</td>';
+    }
+    sumTot += r.total;
+    html += '<td class="num tot">' + r.total + '</td></tr>';
+  });
+  html += '</tbody><tfoot><tr><td class="sng">Total</td>';
+  for (p = 1; p <= 5; p++) {
+    html += '<td class="num' + (keyed[String(p)] ? " is-key" : "") + '">' + sum[p - 1] + '</td>';
+  }
+  html += '<td class="num tot">' + sumTot + '</td></tr></tfoot></table>';
+  host.innerHTML = html;
 }
 function revealSong(prefix) {
   if (enqueueLibraryByFilter(function(n){ return lickMatchesPrefix(n, prefix); })) return;
