@@ -5352,6 +5352,36 @@
     }
   }
 
+  /* —— Licks by position on its own (?playboard=1&pos=1) ——
+     The grid takes the whole page with no board of tabs beside it. It is still the
+     Playboard underneath, so the keypad entry and every Playboard key work exactly as
+     they do there. The Loop Station embeds this URL as its "Licks by position" panel. */
+  body.playboard-mode.board-pos-only .sec-play-pane { display: none !important; }
+  body.playboard-mode.board-pos-only #playboardRoot { gap: 0; }
+  body.playboard-mode.board-pos-only .board-pos-panel {
+    flex: 1 1 auto;
+    width: auto;
+    padding: 8px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* No grip and no × : there is nothing to resize against and nowhere to close to. */
+  body.playboard-mode.board-pos-only .board-pos-grip,
+  body.playboard-mode.board-pos-only .board-pos-btn.x { display: none; }
+  .board-pos-entry {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid #a349a4;
+    background: #2a1f3d;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.72rem;
+    color: rgba(255,255,255,.82);
+  }
+  .board-pos-entry[hidden] { display: none; }
+  .board-pos-entry strong { color: #fff; }
+
   /* —— Playboard nav: purple Looper pills (same look as the Loop Station) —— */
   body.playboard-mode .sec-play-clear {
     padding: 7px 16px;
@@ -11261,6 +11291,11 @@ try { playChannel = new BroadcastChannel("lick-play"); } catch (e) { playChannel
 function isPlayboardPage() {
   return /(?:\?|&)playboard=1(?:&|$)/.test(location.search) || location.hash === "#playboard";
 }
+/** ?pos=1 on the Playboard: show Licks by position alone, without the board of tabs
+ *  (what the Loop Station's "Licks by position" panel loads). */
+function isBoardPosOnly() {
+  return /(?:\?|&)pos=1(?:&|$)/.test(location.search);
+}
 function publishPlayQueue() {
   try { localStorage.setItem(PLAY_QUEUE_KEY, JSON.stringify(playQueue)); } catch (e) {}
   if (playChannel) {
@@ -11674,6 +11709,11 @@ function initPlayboardPage() {
   };
   initBoardRefresh();
   initBoardPosPanel();
+  /* ?pos=1: open Licks by position as the whole page (the Loop Station's panel). */
+  if (isBoardPosOnly()) {
+    document.body.classList.add("board-pos-only");
+    boardPosTogglePanel(true);
+  }
   /* Explicit Board player only — empty board clicks must not pause / claim SM leadership */
   if (typeof initBoardPlayer === "function") initBoardPlayer();
   window.addEventListener("resize", function(){
@@ -18121,6 +18161,7 @@ function boardEntryLabel(buf) {
   return album + " · " + song + " · " + (p === "0" ? "all positions" : "position " + p);
 }
 function updateBoardEntryMeta() {
+  if (typeof boardPosShowEntry === "function") boardPosShowEntry();
   var meta = document.getElementById("secPlayMeta");
   if (!meta) return;
   if (boardEntryBuf) {
@@ -18257,6 +18298,7 @@ function boardPosPanelHtml() {
     +   '<button type="button" class="board-pos-btn x" id="boardPosCloseBtn" title="Close (Esc)" aria-label="Close">\u00d7</button>'
     + '</div>'
     + '<div class="board-pos-hint" id="boardPosHint"></div>'
+    + '<div class="board-pos-entry" id="boardPosEntry" hidden></div>'
     + '<div class="board-pos-scroll"><div id="boardPosGrid"></div></div>'
     + '</aside>';
 }
@@ -18284,6 +18326,8 @@ function boardPosFitCards() {
 }
 function boardPosTogglePanel(open) {
   var want = (open == null) ? !boardPosPanelOpen() : !!open;
+  /* With ?pos=1 the side bar is the page, so closing it would leave nothing. */
+  if (document.body.classList.contains("board-pos-only")) want = true;
   document.body.classList.toggle("board-pos-open", want);
   var btn = document.getElementById("boardPosToggle");
   if (btn) {
@@ -18331,6 +18375,17 @@ function initBoardPosPanel() {
 function boardPosClearScopes() {
   boardPosState.hiddenPos = {};
   boardPosState.keyPos = {};
+}
+/** Echo the keypad buffer inside the side bar, so the grid reads on its own where the
+ *  Board toolbar isn't showing (?pos=1 / the Loop Station panel). */
+function boardPosShowEntry() {
+  var line = document.getElementById("boardPosEntry");
+  if (!line) return;
+  var buf = (typeof boardEntryBuf !== "undefined") ? String(boardEntryBuf || "") : "";
+  if (!buf) { line.hidden = true; line.innerHTML = ""; return; }
+  line.hidden = false;
+  line.innerHTML = "Entry <strong>" + boardPosEsc(buf) + "</strong> \u00b7 "
+    + boardPosEsc(boardEntryLabel(buf)) + " \u00b7 Enter to show";
 }
 /** An album·song·position entry only decides which column is highlighted. */
 function boardPosNoteEntry(posDigit) {
