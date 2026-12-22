@@ -33,7 +33,8 @@
     { id: 'tune', label: 'Tempo & Key', width: 340 },
     { id: 'needs', label: 'Needs improvement', width: 340 },
     { id: 'playboard', label: 'Tab', width: 520, embed: true },
-    { id: 'songmap', label: 'Song Map', width: 680, embed: true }
+    { id: 'songmap', label: 'Song Map', width: 680, embed: true },
+    { id: 'lickpos', label: 'Licks by position', width: 420, embed: true }
   ];
   const PANEL_IDS = PANELS.map((p) => p.id);
 
@@ -1638,8 +1639,18 @@
     'html.looper-embed .sec-play-card img { width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; object-fit: none !important; object-position: left top !important; }'
   ].join('\n');
   const SONGMAP_CSS = 'html.looper-embed, html.looper-embed body { background: #121212; }\nhtml.looper-embed #rjTimer { display: none !important; }';
+  /* Licks by position: the Playboard with ?pos=1, which drops the board of tabs and leaves
+     the song x position grid filling the panel. Keys are the Playboard's own, so
+     album·song·position + Enter puts licks up from here exactly as it does there. */
+  const LICKPOS_CSS = [
+    'html.looper-embed, html.looper-embed body { background: #121212 !important; }',
+    'html.looper-embed .wrap { padding: 0 !important; margin: 0 !important; max-width: none !important; }',
+    'html.looper-embed #playboardRoot { height: 100vh !important; }',
+    'html.looper-embed #rjTimer { display: none !important; }'
+  ].join('\n');
   const EMBEDS = {
     playboard: { title: 'Tab', src: bandUrl('../index.html?playboard=1'), css: PLAYBOARD_CSS },
+    lickpos: { title: 'Licks by position', src: bandUrl('../index.html?playboard=1&pos=1'), css: LICKPOS_CSS },
     songmap: {
       title: 'Song Map', src: bandUrl('../index.html'), css: SONGMAP_CSS,
       onload(d, w) {
@@ -1763,9 +1774,25 @@
     setStatus('Added ' + song + ' ' + code + ' to the looper (' + state.looper.length + ' / 16)');
   }
   const embedEls = {};
+  let shownEmbed = null;
   function showEmbed(id) {
     if (id && !embedEls[id]) embedEls[id] = createEmbed(id);
     Object.keys(embedEls).forEach((k) => { embedEls[k].hidden = k !== id; });
+    const opened = id !== shownEmbed;
+    shownEmbed = id;
+    // Licks by position is a keypad panel: give it the keyboard as it opens (once, not on
+    // every repaint) so the position keys work without clicking inside first.
+    if (opened && id === 'lickpos') focusEmbed(id);
+  }
+  function focusEmbed(id) {
+    const w = embedEls[id];
+    if (!w) return;
+    const go = () => {
+      try { w._frame.contentWindow.focus(); } catch (e) { /* ignore */ }
+      setTimeout(updateEmbedFocus, 0);
+    };
+    if (w._loaded) go();
+    else w._frame.addEventListener('load', () => setTimeout(go, 80), { once: true });
   }
   function createEmbed(id) {
     const cfg = EMBEDS[id];
@@ -1805,6 +1832,7 @@
     fr.title = cfg.title;
     fr.src = cfg.src;
     fr.addEventListener('load', () => {
+      wrap._loaded = true;
       try {
         const d = fr.contentDocument;
         d.documentElement.classList.add('looper-embed');
